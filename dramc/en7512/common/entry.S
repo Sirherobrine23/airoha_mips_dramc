@@ -6,6 +6,29 @@
 	.globl ddr_entry
 	.type ddr_entry, @function
 ddr_entry:
+#ifdef EN7528_BOOTEXT_LOWLEVEL_INIT
+	/* Match the EN7528 flash bootstrap before any C code accesses DRAM.
+	 * The standalone SRAM recovery path does not execute flash/start.S.
+	 * Keep this stackless and leave the BootROM CPU launch records intact.
+	 */
+	li $8, 0xbfb00000
+	li $9, 0x80071f1e
+	sw $9, 0x20($8)
+	li $9, 0x00071f1f
+	sw $9, 0x24($8)
+	li $9, 0x80050000
+	sw $9, 0x34($8)
+	li $10, 0xbfb10000
+	li $9, 0x102d1040
+	sw $9, 0($10)
+	li $9, 0x200028d0
+	sw $9, 0x14($10)
+	sw $0, 0x954($8)
+	lw $9, 0x958($8)
+	ori $9, $9, 1
+	sw $9, 0x958($8)
+	sync
+#endif
 #ifdef BOOTEXT_UNIFIED
 	/* Unified SRAM bootext: return from DRAMC directly into the linked chainloader. */
 	la $9, _start

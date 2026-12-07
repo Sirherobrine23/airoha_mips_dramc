@@ -258,6 +258,10 @@ void soc_post_calib_geometry(void)
 
 u32 soc_effective_dram_size(u32 size)
 {
+	/* The vendor QFP tRFC table uses the probed size without the KGD shift. */
+	if (PKG_type == QFP)
+		return size;
+
 	return size << en7528_half_size();
 }
 
